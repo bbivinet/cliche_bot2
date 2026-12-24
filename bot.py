@@ -1,5 +1,6 @@
 import responses
 import os
+import discord
 
 TOKEN = os.environ.get("DISCORD_TOKEN")
 
