@@ -1,5 +1,7 @@
-import discord
 import responses
+import os
+
+TOKEN = os.environ.get("DISCORD_TOKEN")
 
 async def send_message(message, user_message):
     try:
