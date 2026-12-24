@@ -19,17 +19,22 @@ def handle_response(msg: str) -> str:
         return "n" """
     
 def get_random_line(msg: list) -> str:
-    
-    if(len(msg) == 1):
+    if len(msg) == 1:
         msg.append(str(random.randint(1, 100)))
-    if not 1 <= int(msg[1]) <= 100:
+    
+    try:
+        script_num = int(msg[1])
+    except ValueError:
+        return "Please enter a number between 1 and 100 (e.g., `cliche 42`)."
+
+    if not 1 <= script_num <= 100:
         return "We haven't written past 100 Sohail :("
-    filename = "scripts/" + (msg[1]+".txt")
-    file = open(filename, mode = "r", encoding = "utf-8")
-    lines = file.read().splitlines()
-    lines = list(filter(None, lines))
-    file.close()
+
+    filename = f"scripts/{script_num}.txt"
+    with open(filename, mode="r", encoding="utf-8") as file:
+        lines = list(filter(None, file.read().splitlines()))
     return random.choice(lines)
+
     
     
     
