@@ -17,8 +17,9 @@ def handle_response(msg: str) -> str:
         return "WIP"
     if args[0] == "cliche":
         return get_random_line(args)
-    if len(args) == 2 and args[1] == "mentality":
-        return get_character_line(args[0])
+    if len(args) >= 2 and args[-1] == "mentality":
+        character_name = " ".join(args[:-1])
+        return get_character_line(character_name)
 
 def get_random_line(msg: list) -> str:
     if len(msg) == 1:
