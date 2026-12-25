@@ -126,7 +126,7 @@ def run_discord_bot():
                         )
                     else:
                         await message.channel.send(
-                            f"You lose. The answer was Script **{answer}**. You need to get back to script reading Sohail :("
+                            f"You lose. The answer was Script **{answer_num}**. You need to get back to script reading Sohail :("
                         )
 
                 except asyncio.TimeoutError:
