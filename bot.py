@@ -25,7 +25,6 @@ def run_discord_bot():
 
     @client.event
     async def on_message(message):
-        # Ignore messages sent by the bot itself
         if message.author == client.user:
             return
 
@@ -43,13 +42,13 @@ def run_discord_bot():
 
             line1, line2 = random.sample(line_pool, 2)
             seen_lines = {line1, line2}
-            current_champ = None
+            valid_inputs = {"1", "2", "heat champion 1", "heat champion 2"}
 
             def check(m):
                 return (
                     m.author == message.author
                     and m.channel == message.channel
-                    and m.content.lower().strip() in ["1", "2", "heat champion"]
+                    and m.content.lower().strip() in valid_inputs
                 )
 
             while True:
@@ -64,8 +63,8 @@ def run_discord_bot():
                     reply = await client.wait_for("message", check=check, timeout=60.0)
                     choice = reply.content.lower().strip()
 
-                    if choice == "heat champion":
-                        winner = current_champ if current_champ else line1
+                    if choice in ("heat champion 1", "heat champion 2"):
+                        winner = line1 if choice.endswith("1") else line2
                         await message.channel.send(f"👑 **HEAT CHAMPION:**\n{winner}")
                         break
 
@@ -79,17 +78,15 @@ def run_discord_bot():
                     seen_lines.add(new_line)
 
                     if choice == "1":
-                        current_champ = line1
                         line2 = new_line
                     elif choice == "2":
-                        current_champ = line2
                         line1 = new_line
 
                 except asyncio.TimeoutError:
                     await message.channel.send("Unlimited Heat timed out.")
                     break
 
-            return  # Stops here so it doesn't also trigger send_message()
+            return
 
         # --- REGULAR COMMANDS (plot, cliche, mentality) ---
         await send_message(message, user_message)
