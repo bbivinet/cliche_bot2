@@ -2,7 +2,8 @@ import asyncio
 import os
 import random
 import discord
-from responses import handle_response, get_all_script_lines
+from responses import handle_response, get_all_script_lines, get_unique_script_line
+
 
 async def send_message(message, user_message):
     try:
@@ -84,6 +85,54 @@ def run_discord_bot():
 
                 except asyncio.TimeoutError:
                     await message.channel.send("Unlimited Heat timed out.")
+                    break
+
+            return
+                # --- GUESS THE SCRIPT COMMAND ---
+        if user_message.lower() == "cliche guess":
+            pick = get_unique_script_line()
+            if not pick:
+                await message.channel.send("No unique script lines found.")
+                return
+
+            target_line, answer_num = pick
+            guesses_left = 3
+
+            def guess_check(m):
+                return (
+                    m.author == message.author
+                    and m.channel == message.channel
+                    and m.content.strip().isdigit()
+                )
+
+            await message.channel.send(
+                f"**Guess the Script (1–100)!** You have **3** guesses.\n\n> {target_line}"
+            )
+
+            while guesses_left > 0:
+                try:
+                    reply = await client.wait_for("message", check=guess_check, timeout=60.0)
+                    guess = int(reply.content.strip())
+
+                    if guess == answer_num:
+                        await message.channel.send(f"**Correct!**")
+                        break
+
+                    guesses_left -= 1
+                    if guesses_left > 0:
+                        hint = "Higher" if guess < answer_num else "Lower"
+                        await message.channel.send(
+                            f"Nope! **{hint}** — **{guesses_left}** {'guess' if guesses_left == 1 else 'guesses'} left."
+                        )
+                    else:
+                        await message.channel.send(
+                            f"You lose. You need to get back to script reading Sohail :("
+                        )
+
+                except asyncio.TimeoutError:
+                    await message.channel.send(
+                        f"Timed out."
+                    )
                     break
 
             return
