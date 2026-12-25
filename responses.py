@@ -1,47 +1,47 @@
+import os
 import random
 
+# Load all 100 scripts into memory once on startup
+ALL_SCRIPTS = {}
+for i in range(1, 101):
+    path = f"scripts/{i}.txt"
+    if os.path.exists(path):
+        with open(path, mode="r", encoding="utf-8") as f:
+            ALL_SCRIPTS[i] = [line.strip() for line in f if line.strip()]
 
 def handle_response(msg: str) -> str:
     message = msg.lower()
     args = message.split()
-    if(args[0] == "plot"):
-        return "WIP"
-    if(args[0] == "cliche"):
-        return get_random_line(args)
-    
 
-"""def get_plot(msg: list(str)) -> str:
-    if(len(msg) != 2):
-        print("usage: plot script#")
-        return "n"
-    if not 1 <= int(msg[1]) <= 100:
-        print("we haven't written past 100 Sohail")
-        return "n" """
-    
+    if args[0] == "plot":
+        return "WIP"
+    if args[0] == "cliche":
+        return get_random_line(args)
+    if len(args) == 2 and args[1] == "mentality":
+        return get_character_line(args[0])
+
 def get_random_line(msg: list) -> str:
     if len(msg) == 1:
         msg.append(str(random.randint(1, 100)))
-    
     try:
         script_num = int(msg[1])
     except ValueError:
-        return "Please enter a number between 1 and 100 (e.g., `cliche 42`)."
-
-    if not 1 <= script_num <= 100:
+        return "Usage: cliche [1-100]"
+    if not 1 <= script_num <= 100 or script_num not in ALL_SCRIPTS:
         return "We haven't written past 100 Sohail :("
 
-    filename = f"scripts/{script_num}.txt"
-    with open(filename, mode="r", encoding="utf-8") as file:
-        lines = list(filter(None, file.read().splitlines()))
-    return random.choice(lines)
+    return random.choice(ALL_SCRIPTS[script_num])
 
-    
-    
-    
+def get_character_line(character: str) -> str:
+    prefix = f"{character.lower()}:"
+    matching_lines = [
+        line
+        for lines in ALL_SCRIPTS.values()
+        for line in lines
+        if line.lower().startswith(prefix)
+    ]
 
+    if not matching_lines:
+        return f"Couldn't find any lines for '{character}'."
 
-    
-     
-    
-    
-    
+    return random.choice(matching_lines)
