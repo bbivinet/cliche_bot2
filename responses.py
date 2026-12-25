@@ -33,16 +33,28 @@ def get_random_line(msg: list) -> str:
 
     return random.choice(ALL_SCRIPTS[script_num])
 
+import re
+
+def normalize_name(text: str) -> str:
+    # Convert curly apostrophes to straight apostrophes
+    text = text.replace("’", "'").replace("‘", "'")
+    # Remove punctuation except apostrophes and collapse extra spaces
+    text = re.sub(r"[^\w\s']", "", text.lower())
+    return " ".join(text.split())
+
 def get_character_line(character: str) -> str:
-    prefix = f"{character.lower()}:"
-    matching_lines = [
-        line
-        for lines in ALL_SCRIPTS.values()
-        for line in lines
-        if line.lower().startswith(prefix)
-    ]
+    target = normalize_name(character)
+    matching_lines = []
+
+    for lines in ALL_SCRIPTS.values():
+        for line in lines:
+            if ":" in line:
+                speaker = line.split(":", 1)[0]
+                if normalize_name(speaker) == target:
+                    matching_lines.append(line)
 
     if not matching_lines:
         return f"Couldn't find any lines for '{character}'."
 
     return random.choice(matching_lines)
+
