@@ -57,4 +57,11 @@ def get_character_line(character: str) -> str:
         return f"Couldn't find any lines for '{character}'."
 
     return random.choice(matching_lines)
+    
+def get_all_script_lines() -> list:
+    all_lines = []
+    for lines in ALL_SCRIPTS.values():
+        all_lines.extend([line for line in lines if ":" in line])
+    return all_lines
+
 
