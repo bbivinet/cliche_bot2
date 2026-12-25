@@ -9,6 +9,24 @@ for i in range(1, 101):
         with open(path, mode="r", encoding="utf-8") as f:
             ALL_SCRIPTS[i] = [line.strip() for line in f if line.strip()]
 
+# Build a pool of (line, script_num) pairs where the line only appears in ONE script
+_line_to_scripts = {}
+for script_num, lines in ALL_SCRIPTS.items():
+    for line in lines:
+        _line_to_scripts.setdefault(line, set()).add(script_num)
+
+UNIQUE_SCRIPT_LINES = [
+    (line, next(iter(scripts)))
+    for line, scripts in _line_to_scripts.items()
+    if len(scripts) == 1
+]
+
+def get_unique_script_line():
+    if not UNIQUE_SCRIPT_LINES:
+        return None
+    return random.choice(UNIQUE_SCRIPT_LINES)
+
+
 def handle_response(msg: str) -> str:
     message = msg.lower()
     args = message.split()
