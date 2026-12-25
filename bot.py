@@ -27,10 +27,18 @@ def run_discord_bot():
             return
         user_message = str(message.content)
         args = user_message.split()
-        if(len(args) > 2 or len(args) ==0):
+        if len(args) == 0 or len(args) > 2:
             return
-        if(args[0].lower() != "cliche" and args[0].lower() != "plot"):
+
+        first = args[0].lower()
+        second = args[1].lower() if len(args) == 2 else ""
+
+        if first not in ("cliche", "plot") and second != "mentality":
             return
+
         await send_message(message, user_message)
+
+
+    
 
     client.run(TOKEN)
