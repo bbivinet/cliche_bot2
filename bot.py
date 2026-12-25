@@ -115,7 +115,7 @@ def run_discord_bot():
                     guess = int(reply.content.strip())
 
                     if guess == answer_num:
-                        await message.channel.send(f"**Correct!** You are truly a script writer.")
+                        await message.channel.send(f"**Correct!** You are truly the script writer of all time.")
                         break
 
                     guesses_left -= 1
