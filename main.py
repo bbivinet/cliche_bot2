@@ -1,6 +1,8 @@
 import os
+import time
 from threading import Thread
 from flask import Flask
+import discord
 import bot
 
 app = Flask(__name__)
@@ -15,4 +17,13 @@ def run_web():
 
 if __name__ == '__main__':
     Thread(target=run_web, daemon=True).start()
-    bot.run_discord_bot()
+    
+    while True:
+        try:
+            bot.run_discord_bot()
+        except discord.errors.HTTPException as e:
+            if e.status == 429:
+                print("Rate limited by Discord. Sleeping 15 minutes before retry...")
+                time.sleep(900)
+            else:
+                raise
