@@ -140,7 +140,12 @@ def run_discord_bot():
         # --- REGULAR COMMANDS (plot, cliche, mentality) ---
         await send_message(message, user_message)
 
-    client.run(TOKEN)
+    async def runner():
+        async with client:
+            await client.start(TOKEN)
+
+    asyncio.run(runner())
+
 
 if __name__ == "__main__":
     run_discord_bot()
